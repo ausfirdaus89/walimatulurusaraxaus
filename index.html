@@ -1677,7 +1677,7 @@
   <!-- ================= LIGHTBOX POP-UP GAMBAR ================= -->
   <div class="lightbox" id="lightbox" data-no-scroll-toggle="true" onclick="handleLightboxBackdrop(event)">
     <div class="lb-topbar">
-      <div class="lb-counter" id="lbCounter">1 / 4</div>
+      <div class="lb-counter" id="lbCounter">1 / 7</div>
       <button class="lb-close" type="button" onclick="closeLightbox(event)" aria-label="Tutup">✕</button>
     </div>
 
@@ -1907,7 +1907,7 @@
           <button class="cf-arrow cf-next" type="button" onclick="nextPhoto()" aria-label="Seterusnya">›</button>
         </div>
 
-        <div class="cf-counter text-safe" id="counter">1 / 4</div>
+        <div class="cf-counter text-safe" id="counter">1 / 7</div>
       </section>
 
       <!-- 4. MAKLUMAT MAJLIS & KALENDAR MAC 2027 -->
@@ -2352,12 +2352,15 @@
       }, 1550);
     }
 
-    // ================= 1. 3D COVERFLOW GALLERY (4 GAMBAR SENDIRI) + LIGHTBOX =================
+    // ================= 1. 3D COVERFLOW GALLERY (7 GAMBAR SENDIRI) + LIGHTBOX =================
     const photos = [
       'galeri1.jpg',
       'galeri2.jpg',
       'galeri3.jpg',
-      'galeri4.jpg'
+      'galeri4.jpg',
+      'galeri5.jpeg',
+      'galeri6.jpeg',
+      'galeri7.jpeg'
     ];
 
     function imgVariant(url, width, quality) {
@@ -2446,7 +2449,7 @@
           card.style.opacity = '0.92';
           card.style.zIndex = '15';
           card.style.pointerEvents = 'auto';
-        } else if (abs === 2 && total > 4) {
+        } else if (abs === 2) {
           const dir = off > 0 ? 1 : -1;
           card.className = 'cf-card side-polaroid';
           card.style.transform = `translate3d(${dir * step2}px, 0px, -150px) rotateY(${dir * -48}deg) scale(0.72)`;
@@ -2454,8 +2457,9 @@
           card.style.zIndex = '10';
           card.style.pointerEvents = 'auto';
         } else {
+          const dir = off > 0 ? 1 : -1;
           card.className = 'cf-card side-polaroid';
-          card.style.transform = 'translate3d(0px, 0px, -220px) rotateY(0deg) scale(0.65)';
+          card.style.transform = `translate3d(${dir * (step2 + 45)}px, 0px, -240px) rotateY(${dir * -55}deg) scale(0.58)`;
           card.style.opacity = '0';
           card.style.zIndex = '1';
           card.style.pointerEvents = 'none';
