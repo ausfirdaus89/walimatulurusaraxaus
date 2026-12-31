@@ -1590,7 +1590,7 @@
   <!-- ================= LIGHTBOX POP-UP GAMBAR ================= -->
   <div class="lightbox" id="lightbox" data-no-scroll-toggle="true" onclick="handleLightboxBackdrop(event)">
     <div class="lb-topbar">
-      <div class="lb-counter" id="lbCounter">1 / 8</div>
+      <div class="lb-counter" id="lbCounter">1 / 4</div>
       <button class="lb-close" type="button" onclick="closeLightbox(event)" aria-label="Tutup">✕</button>
     </div>
 
@@ -1820,7 +1820,7 @@
           <button class="cf-arrow cf-next" type="button" onclick="nextPhoto()" aria-label="Seterusnya">›</button>
         </div>
 
-        <div class="cf-counter text-safe" id="counter">1 / 8</div>
+        <div class="cf-counter text-safe" id="counter">1 / 4</div>
       </section>
 
       <!-- 4. MAKLUMAT MAJLIS & KALENDAR MAC 2027 -->
@@ -2200,16 +2200,13 @@
       }, 1550);
     }
 
-    // ================= 1. 3D COVERFLOW GALLERY + AUTO-ROTATE + LIGHTBOX =================
+    // ================= 1. 3D COVERFLOW GALLERY (4 GAMBAR SENDIRI) + LIGHTBOX =================
+    // Pastikan 4 fail ini di-upload ke repo GitHub yang sama dengan index.html
     const photos = [
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=85',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=85'
+      'galeri1.jpg',
+      'galeri2.jpg',
+      'galeri3.jpg',
+      'galeri4.jpg'
     ];
 
     function imgVariant(url, width, quality) {
@@ -2218,7 +2215,7 @@
       return `${base}?auto=format&fit=crop&w=${width}&q=${quality}&fm=webp`;
     }
 
-    let currentIdx = 1;
+    let currentIdx = 0;
     let galleryRotateTimer = null;
     const GALLERY_ROTATE_MS = 3600;
 
@@ -2298,7 +2295,7 @@
           card.style.opacity = '0.92';
           card.style.zIndex = '15';
           card.style.pointerEvents = 'auto';
-        } else if (abs === 2) {
+        } else if (abs === 2 && total > 4) {
           const dir = off > 0 ? 1 : -1;
           card.className = 'cf-card side-polaroid';
           card.style.transform = `translate3d(${dir * step2}px, 0px, -150px) rotateY(${dir * -48}deg) scale(0.72)`;
@@ -2306,9 +2303,8 @@
           card.style.zIndex = '10';
           card.style.pointerEvents = 'auto';
         } else {
-          const dir = off > 0 ? 1 : -1;
           card.className = 'cf-card side-polaroid';
-          card.style.transform = `translate3d(${dir * (step2 + 45)}px, 0px, -240px) rotateY(${dir * -55}deg) scale(0.58)`;
+          card.style.transform = 'translate3d(0px, 0px, -220px) rotateY(0deg) scale(0.65)';
           card.style.opacity = '0';
           card.style.zIndex = '1';
           card.style.pointerEvents = 'none';
