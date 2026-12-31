@@ -907,6 +907,18 @@
     }
 
     /* ================= SECTION 4 & 5: MAKLUMAT MAJLIS, KALENDAR & LOKASI ================= */
+    .maklumat-fl-tl {
+      top: -18px;
+      left: -24px;
+      width: clamp(96px, 23vw, 150px);
+      opacity: 0.88;
+    }
+    .maklumat-fl-br {
+      bottom: -20px;
+      right: -22px;
+      width: clamp(96px, 23vw, 150px);
+      opacity: 0.88;
+    }
     .countdown {
       display: flex;
       justify-content: center;
@@ -973,7 +985,82 @@
       text-decoration: none;
     }
     .btn-gold { background: var(--champagne-dark); color: #ffffff; border-color: var(--champagne-dark); }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; position: relative; z-index: 5; }
+
+    /* ================= SECTION 5.2: HUBUNGI ================= */
+    .hubungi-fl-tl {
+      top: -16px;
+      left: -22px;
+      width: clamp(92px, 22vw, 142px);
+      opacity: 0.88;
+    }
+    .hubungi-fl-br {
+      bottom: -18px;
+      right: -20px;
+      width: clamp(92px, 22vw, 142px);
+      opacity: 0.88;
+    }
+    .hubungi-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .hubungi-group-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(11.5px, 1.9vw, 13px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--champagne-dark);
+      margin: 0 0 12px;
+      text-transform: uppercase;
+    }
+    .hubungi-list {
+      display: grid;
+      gap: 10px;
+    }
+    .hubungi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px 10px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(166, 144, 106, 0.25);
+      box-shadow: 0 3px 10px rgba(60, 54, 44, 0.04);
+    }
+    .hubungi-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(17px, 2.8vw, 20px);
+      font-weight: 600;
+      color: var(--ink);
+      text-align: left;
+      line-height: 1.25;
+    }
+    .call-icon-btn {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      border: 1px solid rgba(166, 144, 106, 0.45);
+      background: linear-gradient(135deg, #b39f7d 0%, #8c7753 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 5px 14px rgba(140, 119, 83, 0.24);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .call-icon-btn:hover { filter: brightness(1.06); }
+    .call-icon-btn:active { transform: scale(0.93); }
+    .hubungi-divider {
+      height: 1px;
+      background: rgba(166, 144, 106, 0.28);
+      margin: 20px auto;
+      width: 72%;
+    }
 
     /* ================= SECTION 5.5: DOA UNTUK PENGANTIN ================= */
     .doa-panel {
@@ -1826,6 +1913,13 @@
       <!-- 4. MAKLUMAT MAJLIS & KALENDAR MAC 2027 -->
       <section class="panel-wrap">
         <div class="white-panel">
+          <svg class="floral-cluster maklumat-fl-tl floral-slot" viewBox="0 0 180 315">
+            <use href="#pearlCornerCluster" />
+          </svg>
+          <svg class="floral-cluster flip maklumat-fl-br floral-slot" viewBox="0 0 180 315">
+            <use href="#pearlCornerCluster" />
+          </svg>
+
           <h2 class="sec-heading text-safe">Maklumat Majlis</h2>
 
           <div class="date-split text-safe" style="margin-top:4px">
@@ -1847,7 +1941,7 @@
 
           <div class="cal text-safe" id="cal"></div>
 
-          <div style="margin-top:14px">
+          <div style="margin-top:14px;position:relative;z-index:5;">
             <button class="btn" type="button" onclick="downloadICS()">Tambah ke Kalendar</button>
           </div>
         </div>
@@ -1863,6 +1957,64 @@
           <div class="btn-row">
             <a class="btn btn-gold" target="_blank" rel="noopener" href="https://maps.app.goo.gl/hXupwsd6nL8ETzwW7">Google Maps</a>
             <a class="btn" target="_blank" rel="noopener" href="https://waze.com/ul/hw281e8b1m">Waze</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5.2 HUBUNGI -->
+      <section class="panel-wrap">
+        <div class="white-panel">
+          <svg class="floral-cluster hubungi-fl-tl floral-slot" viewBox="0 0 180 315">
+            <use href="#pearlCornerCluster" />
+          </svg>
+          <svg class="floral-cluster flip hubungi-fl-br floral-slot" viewBox="0 0 180 315">
+            <use href="#pearlCornerCluster" />
+          </svg>
+
+          <h2 class="sec-heading text-safe">Hubungi</h2>
+
+          <div class="hubungi-wrap">
+            <div class="hubungi-group-title text-safe">Pihak Perempuan</div>
+            <div class="hubungi-list">
+              <div class="hubungi-row">
+                <span class="hubungi-name">Hjh. Hamidah</span>
+                <a class="call-icon-btn" href="tel:+60135322028" aria-label="Hubungi Hjh. Hamidah" title="Hubungi Hjh. Hamidah">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="hubungi-row">
+                <span class="hubungi-name">Wawa</span>
+                <a class="call-icon-btn" href="tel:+60135322028" aria-label="Hubungi Wawa" title="Hubungi Wawa">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="hubungi-divider" aria-hidden="true"></div>
+
+            <div class="hubungi-group-title text-safe">Pihak Lelaki</div>
+            <div class="hubungi-list">
+              <div class="hubungi-row">
+                <span class="hubungi-name">Aazizah</span>
+                <a class="call-icon-btn" href="tel:+60135322028" aria-label="Hubungi Aazizah" title="Hubungi Aazizah">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="hubungi-row">
+                <span class="hubungi-name">Azrin Zarina</span>
+                <a class="call-icon-btn" href="tel:+60135322028" aria-label="Hubungi Azrin Zarina" title="Hubungi Azrin Zarina">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -2201,7 +2353,6 @@
     }
 
     // ================= 1. 3D COVERFLOW GALLERY (4 GAMBAR SENDIRI) + LIGHTBOX =================
-    // Pastikan 4 fail ini di-upload ke repo GitHub yang sama dengan index.html
     const photos = [
       'galeri1.jpg',
       'galeri2.jpg',
