@@ -201,7 +201,7 @@
         radial-gradient(circle at 18% 12%, rgba(255,255,255,0.85), transparent 45%),
         radial-gradient(circle at 85% 48%, rgba(255,255,255,0.7), transparent 50%),
         radial-gradient(circle at 20% 85%, rgba(226,221,212,0.55), transparent 50%);
-      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-bottom: calc(112px + var(--safe-bottom));
       box-shadow: 0 20px 60px rgba(0,0,0,0.12);
       overflow: hidden;
     }
@@ -437,6 +437,7 @@
       margin: 12px 0 8px;
       font-weight: 600;
       text-transform: uppercase;
+      scroll-margin-top: 18px;
     }
     .bismillah-calligraphy {
       display: block;
@@ -450,6 +451,7 @@
       position: relative;
       padding: 8px clamp(20px, 4.5vw, 36px) 22px;
       z-index: 2;
+      scroll-margin-top: 14px;
     }
     .white-panel {
       position: relative;
@@ -1145,6 +1147,7 @@
       position: relative;
       padding: 20px clamp(20px, 4.5vw, 36px) 28px;
       z-index: 2;
+      scroll-margin-top: 14px;
     }
     .ucapan-box { position: relative; text-align: center; }
     .ucapan-fl-left { top: 10px; left: -26px; width: clamp(90px, 22vw, 130px); opacity: 0.82; }
@@ -1498,11 +1501,84 @@
     }
     .wiz-shuffle-btn:hover { background: #f6f2eb; }
 
+    /* ================= FLOATING BOTTOM TASKBAR ================= */
+    .bottom-taskbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + var(--safe-bottom));
+      transform: translate3d(-50%, 18px, 0);
+      width: calc(100% - 28px);
+      max-width: calc(var(--card-max) - 32px);
+      background: rgba(140, 119, 83, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 28px rgba(60, 54, 44, 0.24);
+      padding: 9px 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.5s ease 0.4s,
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+    }
+    body.app-revealed .bottom-taskbar {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0);
+    }
+    .tb-item {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: transform 0.16s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .tb-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .tb-item:active {
+      transform: scale(0.92);
+    }
+    .tb-item.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.13);
+    }
+    .tb-icon {
+      width: 21px;
+      height: 21px;
+      display: block;
+      stroke-width: 1.75;
+    }
+    .tb-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
     /* ================= IKON LAGU SAHAJA ================= */
     .fab-music {
       position: fixed;
       right: max(14px, calc(50% - 204px));
-      bottom: calc(18px + var(--safe-bottom));
+      bottom: calc(86px + var(--safe-bottom));
       width: 46px;
       height: 46px;
       border-radius: 999px;
@@ -1732,7 +1808,7 @@
     </svg>
 
     <!-- 1. HERO ARCH -->
-    <section class="sec-wrap">
+    <section class="sec-wrap" id="utama">
       <div class="tall-arch-panel">
         <svg class="floral-cluster hero-fl-tl floral-slot" viewBox="0 0 180 315">
           <use href="#pearlCornerCluster" />
@@ -1762,7 +1838,7 @@
 
     <!-- KANDUNGAN BAWAH -->
     <div class="below-hero-reveal">
-      <h2 class="akad-peek-heading text-safe">WALIMATULURUS</h2>
+      <h2 class="akad-peek-heading text-safe" id="majlis">WALIMATULURUS</h2>
 
       <!-- KALIGRAFI BISMILLAH DARI GITHUB -->
       <img
@@ -1948,7 +2024,7 @@
       </section>
 
       <!-- 5. LOKASI MAJLIS -->
-      <section class="panel-wrap">
+      <section class="panel-wrap" id="lokasi">
         <div class="white-panel">
           <h2 class="sec-heading text-safe">Lokasi Majlis</h2>
           <p class="text-safe" style="font-size:13px;color:var(--muted);margin:0 0 12px">
@@ -1962,7 +2038,7 @@
       </section>
 
       <!-- 5.2 HUBUNGI -->
-      <section class="panel-wrap">
+      <section class="panel-wrap" id="hubungi">
         <div class="white-panel">
           <svg class="floral-cluster hubungi-fl-tl floral-slot" viewBox="0 0 180 315">
             <use href="#pearlCornerCluster" />
@@ -2085,6 +2161,49 @@
       </section>
     </div>
   </div>
+
+  <!-- FLOATING BOTTOM TASKBAR -->
+  <nav class="bottom-taskbar" id="bottomTaskbar" aria-label="Navigasi Kad" data-no-scroll-toggle="true">
+    <button type="button" class="tb-item active" data-target="utama" onclick="navToSection(event, 'utama')">
+      <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5.5 9v10.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9" />
+      </svg>
+      <span class="tb-label">Utama</span>
+    </button>
+
+    <button type="button" class="tb-item" data-target="majlis" onclick="navToSection(event, 'majlis')">
+      <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+        <line x1="8" y1="2.8" x2="8" y2="6.2" />
+        <line x1="16" y1="2.8" x2="16" y2="6.2" />
+        <line x1="3.5" y1="9.5" x2="20.5" y2="9.5" />
+      </svg>
+      <span class="tb-label">Majlis</span>
+    </button>
+
+    <button type="button" class="tb-item" data-target="lokasi" onclick="navToSection(event, 'lokasi')">
+      <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21s7-5.6 7-11.2A7 7 0 0 0 5 9.8C5 15.4 12 21 12 21z" />
+        <circle cx="12" cy="9.8" r="2.4" />
+      </svg>
+      <span class="tb-label">Lokasi</span>
+    </button>
+
+    <button type="button" class="tb-item" data-target="hubungi" onclick="navToSection(event, 'hubungi')">
+      <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 16.4v2.8a1.8 1.8 0 0 1-2 1.8 18 18 0 0 1-7.8-2.8 17.6 17.6 0 0 1-5.4-5.4A18 18 0 0 1 3 5a1.8 1.8 0 0 1 1.8-2h2.8a1.8 1.8 0 0 1 1.8 1.5c.1.9.3 1.7.6 2.5a1.8 1.8 0 0 1-.4 1.9l-1.2 1.2a14.5 14.5 0 0 0 5.5 5.5l1.2-1.2a1.8 1.8 0 0 1 1.9-.4c.8.3 1.6.5 2.5.6A1.8 1.8 0 0 1 21 16.4z" />
+      </svg>
+      <span class="tb-label">Hubungi</span>
+    </button>
+
+    <button type="button" class="tb-item" data-target="ucapan" onclick="navToSection(event, 'ucapan')">
+      <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20.5s-7.5-4.7-7.5-10.3a4.4 4.4 0 0 1 7.5-3.1 4.4 4.4 0 0 1 7.5 3.1c0 5.6-7.5 10.3-7.5 10.3z" />
+      </svg>
+      <span class="tb-label">Ucapan</span>
+    </button>
+  </nav>
 
   <!-- IKON LAGU SAHAJA (preload="none" supaya tak lengahkan loading awal) -->
   <button class="fab-music muted" type="button" id="musicBtn" onclick="toggleMusic(event)" aria-label="Muzik">
@@ -2255,10 +2374,50 @@
       }
     }
 
+    const taskbarSectionIds = ['utama', 'majlis', 'lokasi', 'hubungi', 'ucapan'];
+
+    function setActiveTaskbarItem(targetId) {
+      document.querySelectorAll('#bottomTaskbar .tb-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === targetId);
+      });
+    }
+
+    function updateTaskbarOnScroll() {
+      if (document.body.classList.contains('modal-locked')) return;
+      const y = (window.scrollY || window.pageYOffset || 0) + window.innerHeight * 0.36;
+      let current = 'utama';
+      for (const id of taskbarSectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+          if (y >= top) current = id;
+        }
+      }
+      setActiveTaskbarItem(current);
+    }
+
+    function navToSection(e, id) {
+      if (e) e.stopPropagation();
+      stopAutoScroll();
+      revealBelowHero();
+      setActiveTaskbarItem(id);
+
+      if (id === 'utama') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const targetEl = document.getElementById(id);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
     window.addEventListener('scroll', () => {
       if ((window.scrollY || window.pageYOffset || 0) > 8) {
         revealBelowHero();
       }
+      updateTaskbarOnScroll();
     }, { passive: true });
 
     function startAutoScroll() {
