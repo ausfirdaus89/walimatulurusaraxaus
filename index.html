@@ -201,7 +201,7 @@
         radial-gradient(circle at 18% 12%, rgba(255,255,255,0.85), transparent 45%),
         radial-gradient(circle at 85% 48%, rgba(255,255,255,0.7), transparent 50%),
         radial-gradient(circle at 20% 85%, rgba(226,221,212,0.55), transparent 50%);
-      padding-bottom: calc(112px + var(--safe-bottom));
+      padding-bottom: calc(114px + var(--safe-bottom));
       box-shadow: 0 20px 60px rgba(0,0,0,0.12);
       overflow: hidden;
     }
@@ -1501,71 +1501,171 @@
     }
     .wiz-shuffle-btn:hover { background: #f6f2eb; }
 
-   /* ================= FLOATING BOTTOM TASKBAR (LIQUID GLASS) ================= */
+    /* ================= FLOATING BOTTOM TASKBAR (TRUE iOS LIQUID GLASS) ================= */
     .bottom-taskbar {
+      --glare-x: 32%;
       position: fixed;
       left: 50%;
       bottom: calc(12px + var(--safe-bottom));
       transform: translate3d(-50%, 18px, 0);
       width: calc(100% - 28px);
       max-width: calc(var(--card-max) - 32px);
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 255, 255, 0.24) 48%,
-        rgba(232, 222, 204, 0.42) 100%
-      );
-      backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
-      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+      padding: 5px 6px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow:
-        0 14px 34px rgba(60, 54, 44, 0.16),
-        0 2px 10px rgba(140, 119, 83, 0.12),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1.5px 2px rgba(166, 144, 106, 0.24);
-      padding: 6px 7px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
-      gap: 3px;
-      overflow: hidden;
       z-index: 65;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      /* Bayang lembut + biasan cahaya kaustik kaca di bawah bar */
+      box-shadow:
+        0 14px 32px -6px rgba(55, 46, 33, 0.24),
+        0 4px 12px rgba(140, 119, 83, 0.14),
+        0 1.5px 0 rgba(255, 255, 255, 0.55);
       opacity: 0;
       pointer-events: none;
       transition:
         opacity 0.5s ease 0.4s,
         transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
     }
-    /* Pantulan kilau kaca di bahagian atas */
-    .bottom-taskbar::before {
-      content: '';
-      position: absolute;
-      inset: 0 12px auto 12px;
-      height: 46%;
-      border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.62) 0%,
-        rgba(255, 255, 255, 0.04) 100%
-      );
-      pointer-events: none;
-      z-index: 0;
-    }
     body.app-revealed .bottom-taskbar {
       opacity: 1;
       pointer-events: auto;
       transform: translate3d(-50%, 0, 0);
     }
+
+    /* Lapisan 1: Bibir kaca melengkung (refractive rim) — jernih & tajam */
+    .tb-rim-lens {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      -webkit-backdrop-filter: blur(1.5px) saturate(215%) contrast(1.16) brightness(1.1);
+      backdrop-filter: blur(1.5px) saturate(215%) contrast(1.16) brightness(1.1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Untuk browser Chromium/Android: aktifkan kanta biasan optik SVG sebenar */
+    .bottom-taskbar.use-svg-lens .tb-rim-lens {
+      backdrop-filter: url(#liquidGlassLens) blur(1.6px) brightness(1.06);
+    }
+
+    /* Lapisan 2: Ruang tengah kaca cecair (2-zone optical meniscus untuk iPhone Safari) */
+    .tb-core-lens {
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      background: radial-gradient(
+        130% 140% at var(--glare-x) 0%,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.03) 55%,
+        rgba(166, 144, 106, 0.08) 100%
+      );
+      -webkit-backdrop-filter: blur(5px) saturate(190%) contrast(1.06) brightness(1.03);
+      backdrop-filter: blur(5px) saturate(190%) contrast(1.06) brightness(1.03);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .bottom-taskbar.use-svg-lens .tb-core-lens {
+      background: radial-gradient(
+        130% 140% at var(--glare-x) 0%,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.02) 60%,
+        rgba(166, 144, 106, 0.07) 100%
+      );
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    /* Lapisan 3: Pantulan cahaya 3D cembung (Fresnel specular rim + kilauan dinamik) */
+    .tb-specular {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(
+        65% 90% at var(--glare-x) -10%,
+        rgba(255, 255, 255, 0.52) 0%,
+        rgba(255, 255, 255, 0.08) 45%,
+        transparent 75%
+      );
+      box-shadow:
+        inset 0 1.5px 1.2px rgba(255, 255, 255, 0.96),
+        inset 1.5px 0 1.5px rgba(255, 255, 255, 0.72),
+        inset 0 -1.5px 1.8px rgba(255, 255, 255, 0.78),
+        inset -1.5px 0 1.5px rgba(255, 244, 224, 0.6),
+        inset 0 0 0 0.75px rgba(255, 255, 255, 0.55),
+        inset 0 -6px 12px rgba(130, 108, 74, 0.14);
+    }
+
+    /* Lapisan 4: Gelembung titisan air aktif (Liquid Morphing Droplet) */
+    .tb-liquid-pill {
+      --pill-x: 6px;
+      --pill-w: 68px;
+      --pill-sx: 1;
+      --pill-sy: 1;
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0;
+      width: var(--pill-w);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
+      transform-origin: center center;
+      transform: translate3d(var(--pill-x), 0, 0) scale(var(--pill-sx), var(--pill-sy));
+      background: radial-gradient(
+        110% 110% at 50% 12%,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.14) 55%,
+        rgba(250, 243, 230, 0.34) 100%
+      );
+      -webkit-backdrop-filter: blur(2.5px) saturate(210%) brightness(1.1);
+      backdrop-filter: blur(2.5px) saturate(210%) brightness(1.1);
+      box-shadow:
+        0 5px 14px rgba(68, 56, 38, 0.16),
+        inset 0 1.8px 1.5px rgba(255, 255, 255, 1),
+        inset 0 -1.8px 2.5px rgba(255, 255, 255, 0.85),
+        inset 0 0 0 0.9px rgba(255, 255, 255, 0.72);
+      transition:
+        transform 0.48s cubic-bezier(0.28, 1.38, 0.54, 1),
+        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+      will-change: transform, width;
+    }
+    .tb-liquid-pill.is-dragging {
+      transition:
+        transform 0.07s linear,
+        width 0.2s ease;
+    }
+    .tb-liquid-pill.is-pressed {
+      background: radial-gradient(
+        110% 110% at 50% 12%,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.22) 55%,
+        rgba(250, 243, 230, 0.44) 100%
+      );
+      box-shadow:
+        0 8px 20px rgba(68, 56, 38, 0.22),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.92),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.88);
+    }
+
+    /* Butang Ikon & Label di atas kaca jernih */
     .tb-item {
       position: relative;
-      z-index: 1;
+      z-index: 5;
       appearance: none;
       background: transparent;
-      border: 1px solid transparent;
+      border: none;
       padding: 7px 2px 6px;
       margin: 0;
-      color: rgba(94, 79, 55, 0.78);
+      color: rgba(62, 50, 34, 0.8);
       text-decoration: none;
       display: flex;
       flex-direction: column;
@@ -1575,38 +1675,29 @@
       cursor: pointer;
       border-radius: 999px;
       transition:
-        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.2s ease,
-        background 0.25s ease,
-        box-shadow 0.25s ease,
-        border-color 0.25s ease;
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        color 0.2s ease;
     }
     .tb-item:hover {
-      color: #4f412b;
-      background: rgba(255, 255, 255, 0.28);
+      color: #2b2216;
     }
     .tb-item:active {
-      transform: scale(0.91);
+      transform: scale(0.9);
     }
-    /* Kapsul kaca timbul bila aktif */
     .tb-item.active {
-      color: #4f412b;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(245, 239, 228, 0.48) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 4px 12px rgba(110, 92, 62, 0.15),
-        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+      color: #2b2216;
+      transform: translateY(-0.5px) scale(1.03);
     }
     .tb-icon {
       width: 20px;
       height: 20px;
       display: block;
-      stroke-width: 1.8;
-      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.55));
+      stroke-width: 1.85;
+      filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.82));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tb-item.active .tb-icon {
+      stroke-width: 2.05;
     }
     .tb-label {
       font-family: 'Cormorant Garamond', serif;
@@ -1615,9 +1706,11 @@
       letter-spacing: 0.02em;
       line-height: 1;
       white-space: nowrap;
-      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.65);
+      text-shadow:
+        0 1px 2px rgba(255, 255, 255, 0.92),
+        0 0 6px rgba(255, 255, 255, 0.6);
     }
-    
+
     /* ================= IKON LAGU SAHAJA ================= */
     .fab-music {
       position: fixed;
@@ -1666,6 +1759,13 @@
 
   <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
     <defs>
+      <!-- Filter Biasan Kanta Optik (Liquid Glass Refraction) -->
+      <filter id="liquidGlassLens" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="400" height="64" color-interpolation-filters="sRGB">
+        <feImage id="liquidLensImg" x="0" y="0" width="400" height="64" preserveAspectRatio="none" result="lensMap" />
+        <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="26" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+        <feColorMatrix in="refracted" type="saturate" values="1.35" />
+      </filter>
+
       <radialGradient id="pearlPetal" cx="35%" cy="30%" r="70%">
         <stop offset="0%" stop-color="#ffffff" />
         <stop offset="58%" stop-color="#f7f4ef" />
@@ -2206,8 +2306,13 @@
     </div>
   </div>
 
-  <!-- FLOATING BOTTOM TASKBAR -->
+  <!-- FLOATING BOTTOM TASKBAR (TRUE iOS LIQUID GLASS) -->
   <nav class="bottom-taskbar" id="bottomTaskbar" aria-label="Navigasi Kad" data-no-scroll-toggle="true">
+    <div class="tb-rim-lens" aria-hidden="true"></div>
+    <div class="tb-core-lens" aria-hidden="true"></div>
+    <div class="tb-liquid-pill" id="tbLiquidPill" aria-hidden="true"></div>
+    <div class="tb-specular" aria-hidden="true"></div>
+
     <button type="button" class="tb-item active" data-target="utama" onclick="navToSection(event, 'utama')">
       <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 10.5L12 3l9 7.5" />
@@ -2401,7 +2506,7 @@
       }
     }
 
-    // ================= AUTO-SCROLL PERLAHAN (ON-DEMAND, JIMAT CPU/BATERI) =================
+    // ================= AUTO-SCROLL PERLAHAN & LIQUID GLASS TASKBAR ENGINE =================
     let isOpened = false;
     let isOpeningTransition = false;
     let autoScrollActive = false;
@@ -2418,33 +2523,253 @@
       }
     }
 
+    const taskbarEl = document.getElementById('bottomTaskbar');
+    const liquidPillEl = document.getElementById('tbLiquidPill');
+    const taskbarButtons = Array.from(document.querySelectorAll('#bottomTaskbar .tb-item'));
     const taskbarSectionIds = ['utama', 'majlis', 'lokasi', 'hubungi', 'ucapan'];
+    let activeTaskbarId = 'utama';
+    let lastPillX = null;
+    let morphTimer = null;
+    let navScrollLockUntil = 0;
+    let suppressNextTaskbarClick = false;
 
-    function setActiveTaskbarItem(targetId) {
-      document.querySelectorAll('#bottomTaskbar .tb-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.target === targetId);
-      });
+    // Jana peta kanta biasan optik (3D capsule lens normal map) untuk browser Chromium/Android
+    const canUseSvgBackdropLens = !!window.chrome && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+
+    function buildLiquidLensMap() {
+      if (!canUseSvgBackdropLens || !taskbarEl) return;
+      const rect = taskbarEl.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (w < 40 || h < 20) return;
+
+      const filterEl = document.getElementById('liquidGlassLens');
+      const feImgEl = document.getElementById('liquidLensImg');
+      if (!filterEl || !feImgEl) return;
+
+      filterEl.setAttribute('width', w);
+      filterEl.setAttribute('height', h);
+      feImgEl.setAttribute('width', w);
+      feImgEl.setAttribute('height', h);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+
+      const r = h * 0.5;
+      const bezel = Math.min(18, r * 0.62);
+
+      for (let y = 0; y < h; y++) {
+        const dy = y - r;
+        for (let x = 0; x < w; x++) {
+          const cx = x < r ? r : (x > w - r ? w - r : x);
+          const dx = x - cx;
+          const dist = Math.hypot(dx, dy);
+          const edgeDist = r - dist;
+          const idx = (y * w + x) * 4;
+
+          let red = 128;
+          let green = 128;
+
+          if (edgeDist > 0 && edgeDist < bezel && dist > 0.001) {
+            const t = 1 - (edgeDist / bezel);
+            const curve = Math.pow(t, 2.15);
+            const ux = dx / dist;
+            const uy = dy / dist;
+            red = Math.max(0, Math.min(255, Math.round(128 - ux * curve * 127)));
+            green = Math.max(0, Math.min(255, Math.round(128 - uy * curve * 127)));
+          }
+
+          data[idx] = red;
+          data[idx + 1] = green;
+          data[idx + 2] = 128;
+          data[idx + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      feImgEl.setAttribute('href', canvas.toDataURL('image/png'));
+      taskbarEl.classList.add('use-svg-lens');
     }
+
+    function moveLiquidPillToButton(btn, animate = true) {
+      if (!btn || !liquidPillEl) return;
+      const targetX = btn.offsetLeft;
+      const targetW = btn.offsetWidth;
+
+      liquidPillEl.style.setProperty('--pill-w', `${targetW}px`);
+
+      if (!animate || lastPillX === null) {
+        liquidPillEl.style.setProperty('--pill-x', `${targetX}px`);
+        liquidPillEl.style.setProperty('--pill-sx', '1');
+        liquidPillEl.style.setProperty('--pill-sy', '1');
+        lastPillX = targetX;
+        return;
+      }
+
+      const delta = Math.abs(targetX - lastPillX);
+      liquidPillEl.style.setProperty('--pill-x', `${targetX}px`);
+
+      if (delta > 6) {
+        const stretchX = Math.min(1.26, 1.08 + (delta / 320) * 0.2);
+        const squishY = Math.max(0.86, 1 - (stretchX - 1) * 0.55);
+        liquidPillEl.style.setProperty('--pill-sx', stretchX.toFixed(3));
+        liquidPillEl.style.setProperty('--pill-sy', squishY.toFixed(3));
+
+        if (morphTimer) clearTimeout(morphTimer);
+        morphTimer = setTimeout(() => {
+          liquidPillEl.style.setProperty('--pill-sx', '1');
+          liquidPillEl.style.setProperty('--pill-sy', '1');
+        }, 185);
+      }
+
+      lastPillX = targetX;
+    }
+
+    function setActiveTaskbarItem(targetId, animate = true) {
+      activeTaskbarId = targetId;
+      let activeBtn = null;
+      taskbarButtons.forEach(btn => {
+        const isMatch = btn.dataset.target === targetId;
+        btn.classList.toggle('active', isMatch);
+        if (isMatch) activeBtn = btn;
+      });
+      if (activeBtn) {
+        moveLiquidPillToButton(activeBtn, animate);
+      }
+    }
+
+    // Interaksi seret jari (touch/drag scrub) macam Liquid Glass iPhone
+    (function initLiquidTaskbarTouch() {
+      if (!taskbarEl || !liquidPillEl) return;
+      let pointerActive = false;
+      let isScrubbing = false;
+      let downX = 0;
+      let activePointerId = null;
+
+      taskbarEl.addEventListener('pointerdown', e => {
+        pointerActive = true;
+        isScrubbing = false;
+        downX = e.clientX;
+        activePointerId = e.pointerId;
+        liquidPillEl.classList.add('is-pressed');
+        liquidPillEl.style.setProperty('--pill-sx', '1.08');
+        liquidPillEl.style.setProperty('--pill-sy', '1.06');
+      });
+
+      taskbarEl.addEventListener('pointermove', e => {
+        if (!pointerActive || e.pointerId !== activePointerId) return;
+        const rect = taskbarEl.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        taskbarEl.style.setProperty('--glare-x', `${((relX / rect.width) * 100).toFixed(1)}%`);
+
+        if (!isScrubbing && Math.abs(e.clientX - downX) > 9) {
+          isScrubbing = true;
+          stopAutoScroll();
+          liquidPillEl.classList.add('is-dragging');
+          try { taskbarEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        if (isScrubbing) {
+          const sampleBtn = taskbarButtons[0];
+          const pillW = sampleBtn ? sampleBtn.offsetWidth : rect.width / 5;
+          const minX = 6;
+          const maxX = rect.width - pillW - 6;
+          const clampedX = Math.max(minX, Math.min(maxX, relX - pillW * 0.5));
+
+          liquidPillEl.style.setProperty('--pill-w', `${pillW}px`);
+          liquidPillEl.style.setProperty('--pill-x', `${clampedX.toFixed(1)}px`);
+          liquidPillEl.style.setProperty('--pill-sx', '1.14');
+          liquidPillEl.style.setProperty('--pill-sy', '1.07');
+          lastPillX = clampedX;
+
+          // Highlight ikon paling dekat bawah jari
+          let nearestBtn = taskbarButtons[0];
+          let minDist = Infinity;
+          taskbarButtons.forEach(btn => {
+            const center = btn.offsetLeft + btn.offsetWidth * 0.5;
+            const d = Math.abs(relX - center);
+            if (d < minDist) {
+              minDist = d;
+              nearestBtn = btn;
+            }
+          });
+          taskbarButtons.forEach(btn => btn.classList.toggle('active', btn === nearestBtn));
+        }
+      });
+
+      function finishPointer(e) {
+        if (!pointerActive) return;
+        pointerActive = false;
+        liquidPillEl.classList.remove('is-pressed', 'is-dragging');
+
+        if (isScrubbing) {
+          suppressNextTaskbarClick = true;
+          setTimeout(() => { suppressNextTaskbarClick = false; }, 250);
+
+          const rect = taskbarEl.getBoundingClientRect();
+          const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          let nearestBtn = taskbarButtons[0];
+          let minDist = Infinity;
+          taskbarButtons.forEach(btn => {
+            const center = btn.offsetLeft + btn.offsetWidth * 0.5;
+            const d = Math.abs(relX - center);
+            if (d < minDist) {
+              minDist = d;
+              nearestBtn = btn;
+            }
+          });
+
+          liquidPillEl.style.setProperty('--pill-sx', '1');
+          liquidPillEl.style.setProperty('--pill-sy', '1');
+          if (nearestBtn) {
+            scrollToTaskbarTarget(nearestBtn.dataset.target);
+          }
+        } else {
+          liquidPillEl.style.setProperty('--pill-sx', '1');
+          liquidPillEl.style.setProperty('--pill-sy', '1');
+        }
+        isScrubbing = false;
+      }
+
+      taskbarEl.addEventListener('pointerup', finishPointer);
+      taskbarEl.addEventListener('pointercancel', finishPointer);
+    })();
 
     function updateTaskbarOnScroll() {
       if (document.body.classList.contains('modal-locked')) return;
-      const y = (window.scrollY || window.pageYOffset || 0) + window.innerHeight * 0.36;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+
+      // Gerakkan pantulan kilau kaca secara halus bila skrol
+      if (taskbarEl) {
+        const glarePct = 24 + ((Math.sin(scrollY * 0.008) + 1) * 0.5) * 52;
+        taskbarEl.style.setProperty('--glare-x', `${glarePct.toFixed(1)}%`);
+      }
+
+      if (Date.now() < navScrollLockUntil) return;
+
+      const y = scrollY + window.innerHeight * 0.36;
       let current = 'utama';
       for (const id of taskbarSectionIds) {
         const el = document.getElementById(id);
         if (el) {
-          const top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+          const top = el.getBoundingClientRect().top + scrollY;
           if (y >= top) current = id;
         }
       }
-      setActiveTaskbarItem(current);
+      if (current !== activeTaskbarId) {
+        setActiveTaskbarItem(current, true);
+      }
     }
 
-    function navToSection(e, id) {
-      if (e) e.stopPropagation();
+    function scrollToTaskbarTarget(id) {
       stopAutoScroll();
       revealBelowHero();
-      setActiveTaskbarItem(id);
+      navScrollLockUntil = Date.now() + 720;
+      setActiveTaskbarItem(id, true);
 
       if (id === 'utama') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2456,6 +2781,24 @@
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
+
+    function navToSection(e, id) {
+      if (e) e.stopPropagation();
+      if (suppressNextTaskbarClick) return;
+      scrollToTaskbarTarget(id);
+    }
+
+    window.addEventListener('load', () => {
+      setActiveTaskbarItem(activeTaskbarId, false);
+      buildLiquidLensMap();
+    });
+
+    let lensResizeTimer = null;
+    window.addEventListener('resize', () => {
+      setActiveTaskbarItem(activeTaskbarId, false);
+      clearTimeout(lensResizeTimer);
+      lensResizeTimer = setTimeout(buildLiquidLensMap, 140);
+    }, { passive: true });
 
     window.addEventListener('scroll', () => {
       if ((window.scrollY || window.pageYOffset || 0) > 8) {
@@ -2542,6 +2885,9 @@
         document.documentElement.classList.remove('locked');
         document.body.classList.remove('locked');
         document.body.classList.add('app-revealed');
+
+        setActiveTaskbarItem('utama', false);
+        buildLiquidLensMap();
 
         const amb = document.getElementById('ambientPetals');
         if (amb) amb.style.zIndex = '4';
