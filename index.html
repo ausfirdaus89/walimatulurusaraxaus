@@ -1519,12 +1519,12 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      /* Bayang lembut + garis definisi kaca halus + biasan kaustik */
+      /* Bayang lembut + definisi bibir kaca + biasan cahaya kaustik */
       box-shadow:
-        0 14px 32px -6px rgba(55, 46, 33, 0.22),
-        0 4px 12px rgba(140, 119, 83, 0.13),
-        0 0 0 0.5px rgba(155, 134, 98, 0.22),
-        0 1.5px 0 rgba(255, 255, 255, 0.55);
+        0 15px 34px -6px rgba(52, 43, 30, 0.25),
+        0 5px 13px -2px rgba(130, 108, 74, 0.16),
+        0 0 0 0.65px rgba(145, 124, 88, 0.24),
+        0 1.5px 0 rgba(255, 255, 255, 0.58);
       opacity: 0;
       pointer-events: none;
       transition:
@@ -1537,79 +1537,69 @@
       transform: translate3d(-50%, 0, 0);
     }
 
-    /* Jalur biasan meniskus dalaman khas untuk iPhone Safari */
-    .bottom-taskbar.use-safari-lens::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 0;
-      -webkit-backdrop-filter: blur(0.8px) saturate(210%) contrast(1.22) brightness(0.96);
-      backdrop-filter: blur(0.8px) saturate(210%) contrast(1.22) brightness(0.96);
-      -webkit-mask-image: var(--safari-band-mask);
-      mask-image: var(--safari-band-mask);
-      -webkit-mask-size: 100% 100%;
-      mask-size: 100% 100%;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-    }
-
-    /* Lapisan 1: Bibir kaca melengkung (refractive rim) — berlubang di tengah untuk Safari supaya tak frosted */
+    /* Lapisan 1 (Zon Luar 0-3px): Bibir kristal tajam TANPA mask-image (elak bug WebKit matikan backdrop-filter) */
     .tb-rim-lens {
       position: absolute;
       inset: 0;
       border-radius: 999px;
-      padding: 6px;
-      background: rgba(255, 255, 255, 0.04);
-      -webkit-backdrop-filter: blur(2.8px) saturate(245%) contrast(1.28) brightness(1.12);
-      backdrop-filter: blur(2.8px) saturate(245%) contrast(1.28) brightness(1.12);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 48%,
+        rgba(255, 248, 236, 0.18) 100%
+      );
+      -webkit-backdrop-filter: blur(1.2px) saturate(230%) contrast(1.22) brightness(1.12);
+      backdrop-filter: blur(1.2px) saturate(230%) contrast(1.22) brightness(1.12);
       pointer-events: none;
       z-index: 0;
     }
-    /* Topeng meniskus halus Retina apabila JS siap dijana di iPhone Safari */
-    .bottom-taskbar.use-safari-lens .tb-rim-lens {
-      padding: 0;
-      -webkit-mask-image: var(--safari-rim-mask);
-      mask-image: var(--safari-rim-mask);
-      -webkit-mask-size: 100% 100%;
-      mask-size: 100% 100%;
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-clip: border-box;
-      mask-clip: border-box;
-      -webkit-mask-origin: border-box;
-      mask-origin: border-box;
-      -webkit-mask-composite: source-over;
-      mask-composite: add;
-    }
-    /* Untuk browser Chromium/Android: kekalkan kanta biasan optik SVG sebenar */
+    /* Untuk browser Chromium/Android/PC: kekalkan kanta biasan optik SVG sebenar */
     .bottom-taskbar.use-svg-lens .tb-rim-lens {
-      padding: 0;
       background: rgba(255, 255, 255, 0.06);
-      -webkit-mask: none;
-      mask: none;
+      -webkit-backdrop-filter: none;
       backdrop-filter: url(#liquidGlassLens) blur(1.6px) brightness(1.06);
     }
 
-    /* Lapisan 2: Ruang tengah kaca cecair — TIADA BLUR di iPhone Safari supaya 100% jernih */
-    .tb-core-lens {
+    /* Lapisan 1.5 (Zon Meniskus 3px-6.5px khas Safari/iOS): Lengkung ketebalan kaca 3D tanpa mask */
+    .bottom-taskbar:not(.use-svg-lens)::before {
+      content: '';
       position: absolute;
       inset: 3px;
       border-radius: 999px;
-      background: radial-gradient(
-        130% 140% at var(--glare-x) 0%,
-        rgba(255, 255, 255, 0.08) 0%,
-        rgba(255, 255, 255, 0.01) 55%,
-        rgba(166, 144, 106, 0.05) 100%
-      );
-      -webkit-backdrop-filter: saturate(180%) contrast(1.07) brightness(1.03);
-      backdrop-filter: saturate(180%) contrast(1.07) brightness(1.03);
       pointer-events: none;
       z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(150, 128, 92, 0.11) 0%,
+        rgba(255, 255, 255, 0.02) 50%,
+        rgba(135, 112, 76, 0.13) 100%
+      );
+      -webkit-backdrop-filter: blur(1.3px) saturate(210%) contrast(1.16) brightness(0.93);
+      backdrop-filter: blur(1.3px) saturate(210%) contrast(1.16) brightness(0.93);
+      box-shadow:
+        0 0 0 0.6px rgba(255, 255, 255, 0.72),
+        inset 0 1.5px 3px rgba(95, 78, 50, 0.15),
+        inset 0 -2px 3.5px rgba(95, 78, 50, 0.18);
+    }
+
+    /* Lapisan 2 (Zon Tengah 6.5px+): Ruang cecair jernih berlikat (tak frosted susu & tak see-through kosong) */
+    .tb-core-lens {
+      position: absolute;
+      inset: 6.5px;
+      border-radius: 999px;
+      background: radial-gradient(
+        125% 135% at var(--glare-x) 0%,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.03) 56%,
+        rgba(225, 208, 180, 0.11) 100%
+      );
+      -webkit-backdrop-filter: blur(1.5px) saturate(200%) contrast(1.08) brightness(1.07);
+      backdrop-filter: blur(1.5px) saturate(200%) contrast(1.08) brightness(1.07);
+      box-shadow:
+        0 0 0 0.6px rgba(255, 255, 255, 0.55),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.78);
+      pointer-events: none;
+      z-index: 2;
     }
     .bottom-taskbar.use-svg-lens .tb-core-lens {
       inset: 4px;
@@ -1619,11 +1609,12 @@
         rgba(255, 255, 255, 0.02) 60%,
         rgba(166, 144, 106, 0.07) 100%
       );
+      box-shadow: none;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
 
-    /* Lapisan 3: Pantulan cahaya 3D cembung (Fresnel specular rim + kilauan dinamik) */
+    /* Lapisan 3: Pantulan cahaya 3D cembung (Fresnel specular rim + kilauan prisma) */
     .tb-specular {
       position: absolute;
       inset: 0;
@@ -1644,22 +1635,45 @@
         inset 0 0 0 0.75px rgba(255, 255, 255, 0.55),
         inset 0 -6px 12px rgba(130, 108, 74, 0.14);
     }
-    /* Nipiskan kabus putih permukaan & tajamkan kilauan prisma kaca di iPhone Safari */
     .bottom-taskbar:not(.use-svg-lens) .tb-specular {
       background: radial-gradient(
-        58% 52% at var(--glare-x) -14%,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(255, 255, 255, 0.03) 42%,
-        transparent 70%
+        60% 68% at var(--glare-x) -12%,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.06) 44%,
+        transparent 72%
       );
       box-shadow:
-        inset 0 1.6px 0.9px rgba(255, 255, 255, 0.98),
-        inset 1.5px 0 1.4px rgba(235, 246, 255, 0.78),
-        inset 0 -1.6px 1.4px rgba(255, 255, 255, 0.88),
-        inset -1.5px 0 1.4px rgba(255, 240, 218, 0.72),
-        inset 0 0 0 0.75px rgba(255, 255, 255, 0.62),
-        inset 0 4px 7px -3px rgba(130, 108, 74, 0.13),
-        inset 0 -6px 11px -2px rgba(130, 108, 74, 0.16);
+        inset 0 1.8px 1px rgba(255, 255, 255, 1),
+        inset 2px 0 1.8px rgba(224, 244, 255, 0.82),
+        inset 0 -1.8px 1.4px rgba(255, 255, 255, 0.92),
+        inset -2px 0 1.8px rgba(255, 238, 210, 0.8),
+        inset 0 0 0 0.85px rgba(255, 255, 255, 0.68),
+        inset 0 -7px 13px -2px rgba(122, 100, 66, 0.2);
+    }
+    /* Jalur pantulan tiub kaca basah di bahagian atas kapsul khas Safari/iOS */
+    .bottom-taskbar:not(.use-svg-lens)::after {
+      content: '';
+      position: absolute;
+      top: 3.5px;
+      left: 18px;
+      right: 18px;
+      height: 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 4;
+      background:
+        radial-gradient(
+          46% 100% at var(--glare-x) 0%,
+          rgba(255, 255, 255, 0.76) 0%,
+          rgba(255, 255, 255, 0.22) 52%,
+          transparent 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.44) 0%,
+          rgba(255, 255, 255, 0.06) 60%,
+          transparent 100%
+        );
     }
 
     /* Lapisan 4: Gelembung titisan air aktif (Liquid Morphing Droplet) */
@@ -1675,7 +1689,7 @@
       width: var(--pill-w);
       border-radius: 999px;
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
       transform-origin: center center;
       transform: translate3d(var(--pill-x), 0, 0) scale(var(--pill-sx), var(--pill-sy));
       background: radial-gradient(
@@ -1698,21 +1712,22 @@
         box-shadow 0.25s ease;
       will-change: transform, width;
     }
-    /* Titisan air jernih tanpa blur susu di iPhone Safari */
+    /* Titisan air 3D cembung berkilau untuk iPhone Safari */
     .bottom-taskbar:not(.use-svg-lens) .tb-liquid-pill {
       background:
-        radial-gradient(90% 52% at 50% 6%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 58%, transparent 100%),
-        radial-gradient(110% 80% at 50% 100%, rgba(244, 232, 210, 0.22) 0%, rgba(255, 255, 255, 0.01) 55%, transparent 100%);
-      -webkit-backdrop-filter: saturate(195%) contrast(1.1) brightness(1.06);
-      backdrop-filter: saturate(195%) contrast(1.1) brightness(1.06);
+        radial-gradient(88% 46% at 50% 9%, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0.05) 100%),
+        radial-gradient(92% 54% at 50% 96%, rgba(255, 252, 244, 0.62) 0%, rgba(226, 208, 178, 0.16) 55%, transparent 100%);
+      -webkit-backdrop-filter: blur(1.6px) saturate(215%) contrast(1.1) brightness(1.07);
+      backdrop-filter: blur(1.6px) saturate(215%) contrast(1.1) brightness(1.07);
       box-shadow:
-        0 5px 14px rgba(68, 56, 38, 0.16),
-        0 0 0 0.5px rgba(155, 132, 95, 0.22),
-        inset 0 1.8px 1px rgba(255, 255, 255, 1),
-        inset 0 -1.8px 2px rgba(255, 255, 255, 0.88),
-        inset 1.4px 0 1.5px rgba(235, 246, 255, 0.72),
-        inset -1.4px 0 1.5px rgba(255, 240, 216, 0.72),
-        inset 0 -4px 8px rgba(140, 116, 80, 0.12);
+        0 6px 16px -3px rgba(58, 46, 28, 0.25),
+        0 2px 5px rgba(110, 90, 58, 0.15),
+        0 0 0 0.7px rgba(145, 122, 86, 0.22),
+        inset 0 2px 1.2px rgba(255, 255, 255, 1),
+        inset 0 -2px 2px rgba(255, 255, 255, 0.94),
+        inset 1.5px 0 1.6px rgba(228, 245, 255, 0.78),
+        inset -1.5px 0 1.6px rgba(255, 240, 214, 0.78),
+        inset 0 -6px 10px -2px rgba(132, 108, 72, 0.18);
     }
     .tb-liquid-pill.is-dragging {
       transition:
@@ -1734,15 +1749,16 @@
     }
     .bottom-taskbar:not(.use-svg-lens) .tb-liquid-pill.is-pressed {
       background:
-        radial-gradient(95% 58% at 50% 6%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 60%, transparent 100%),
-        radial-gradient(110% 85% at 50% 100%, rgba(244, 232, 210, 0.30) 0%, rgba(255, 255, 255, 0.02) 58%, transparent 100%);
+        radial-gradient(92% 52% at 50% 9%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.08) 100%),
+        radial-gradient(95% 58% at 50% 96%, rgba(255, 252, 244, 0.72) 0%, rgba(226, 208, 178, 0.22) 58%, transparent 100%);
       box-shadow:
-        0 8px 20px rgba(68, 56, 38, 0.22),
-        0 0 0 0.5px rgba(155, 132, 95, 0.28),
-        inset 0 2px 1.2px rgba(255, 255, 255, 1),
-        inset 0 -2px 2.4px rgba(255, 255, 255, 0.94),
-        inset 1.6px 0 1.6px rgba(235, 246, 255, 0.82),
-        inset -1.6px 0 1.6px rgba(255, 240, 216, 0.82);
+        0 8px 20px -2px rgba(58, 46, 28, 0.3),
+        0 0 0 0.75px rgba(145, 122, 86, 0.28),
+        inset 0 2.2px 1.4px rgba(255, 255, 255, 1),
+        inset 0 -2.2px 2.4px rgba(255, 255, 255, 0.96),
+        inset 1.8px 0 1.8px rgba(228, 245, 255, 0.86),
+        inset -1.8px 0 1.8px rgba(255, 240, 214, 0.86),
+        inset 0 -6px 11px -2px rgba(132, 108, 72, 0.22);
     }
 
     /* Butang Ikon & Label di atas kaca jernih */
@@ -2626,125 +2642,62 @@
     const canUseSvgBackdropLens = !!window.chrome && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 
     function buildLiquidLensMap() {
-      if (!taskbarEl) return;
+      if (!canUseSvgBackdropLens || !taskbarEl) return;
       const rect = taskbarEl.getBoundingClientRect();
       const w = Math.round(rect.width);
       const h = Math.round(rect.height);
       if (w < 40 || h < 20) return;
 
-      // 1. Browser Chromium/Android: Kekalkan kanta biasan optik SVG asal
-      if (canUseSvgBackdropLens) {
-        const filterEl = document.getElementById('liquidGlassLens');
-        const feImgEl = document.getElementById('liquidLensImg');
-        if (!filterEl || !feImgEl) return;
+      const filterEl = document.getElementById('liquidGlassLens');
+      const feImgEl = document.getElementById('liquidLensImg');
+      if (!filterEl || !feImgEl) return;
 
-        filterEl.setAttribute('width', w);
-        filterEl.setAttribute('height', h);
-        feImgEl.setAttribute('width', w);
-        feImgEl.setAttribute('height', h);
+      filterEl.setAttribute('width', w);
+      filterEl.setAttribute('height', h);
+      feImgEl.setAttribute('width', w);
+      feImgEl.setAttribute('height', h);
 
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        const imgData = ctx.createImageData(w, h);
-        const data = imgData.data;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
 
-        const r = h * 0.5;
-        const bezel = Math.min(18, r * 0.62);
+      const r = h * 0.5;
+      const bezel = Math.min(18, r * 0.62);
 
-        for (let y = 0; y < h; y++) {
-          const dy = y - r;
-          for (let x = 0; x < w; x++) {
-            const cx = x < r ? r : (x > w - r ? w - r : x);
-            const dx = x - cx;
-            const dist = Math.hypot(dx, dy);
-            const edgeDist = r - dist;
-            const idx = (y * w + x) * 4;
-
-            let red = 128;
-            let green = 128;
-
-            if (edgeDist > 0 && edgeDist < bezel && dist > 0.001) {
-              const t = 1 - (edgeDist / bezel);
-              const curve = Math.pow(t, 2.15);
-              const ux = dx / dist;
-              const uy = dy / dist;
-              red = Math.max(0, Math.min(255, Math.round(128 - ux * curve * 127)));
-              green = Math.max(0, Math.min(255, Math.round(128 - uy * curve * 127)));
-            }
-
-            data[idx] = red;
-            data[idx + 1] = green;
-            data[idx + 2] = 128;
-            data[idx + 3] = 255;
-          }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        feImgEl.setAttribute('href', canvas.toDataURL('image/png'));
-        taskbarEl.classList.add('use-svg-lens');
-        return;
-      }
-
-      // 2. iPhone Safari / iOS WebKit: Jana topeng kanta meniskus Retina supaya tengah kekal jernih & biasan cuma di bibir kaca
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const cw = Math.round(w * dpr);
-      const ch = Math.round(h * dpr);
-
-      const rimCanvas = document.createElement('canvas');
-      rimCanvas.width = cw;
-      rimCanvas.height = ch;
-      const rimCtx = rimCanvas.getContext('2d');
-      const rimImg = rimCtx.createImageData(cw, ch);
-      const rimData = rimImg.data;
-
-      const bandCanvas = document.createElement('canvas');
-      bandCanvas.width = cw;
-      bandCanvas.height = ch;
-      const bandCtx = bandCanvas.getContext('2d');
-      const bandImg = bandCtx.createImageData(cw, ch);
-      const bandData = bandImg.data;
-
-      const r = ch * 0.5;
-      const rimBezel = Math.min(12 * dpr, r * 0.44);
-      const bandInner = Math.min(15 * dpr, r * 0.54);
-      const bandPeak = Math.min(5.5 * dpr, r * 0.2);
-
-      for (let y = 0; y < ch; y++) {
+      for (let y = 0; y < h; y++) {
         const dy = y - r;
-        for (let x = 0; x < cw; x++) {
-          const cx = x < r ? r : (x > cw - r ? cw - r : x);
+        for (let x = 0; x < w; x++) {
+          const cx = x < r ? r : (x > w - r ? w - r : x);
           const dx = x - cx;
           const dist = Math.hypot(dx, dy);
           const edgeDist = r - dist;
-          const idx = (y * cw + x) * 4;
+          const idx = (y * w + x) * 4;
 
-          let rimAlpha = 0;
-          if (edgeDist >= 0 && edgeDist < rimBezel) {
-            const t = 1 - (edgeDist / rimBezel);
-            rimAlpha = Math.round(Math.pow(t, 1.85) * 255);
+          let red = 128;
+          let green = 128;
+
+          if (edgeDist > 0 && edgeDist < bezel && dist > 0.001) {
+            const t = 1 - (edgeDist / bezel);
+            const curve = Math.pow(t, 2.15);
+            const ux = dx / dist;
+            const uy = dy / dist;
+            red = Math.max(0, Math.min(255, Math.round(128 - ux * curve * 127)));
+            green = Math.max(0, Math.min(255, Math.round(128 - uy * curve * 127)));
           }
 
-          let bandAlpha = 0;
-          if (edgeDist > 1.5 * dpr && edgeDist < bandInner) {
-            const norm = edgeDist < bandPeak
-              ? (edgeDist - 1.5 * dpr) / Math.max(1, bandPeak - 1.5 * dpr)
-              : 1 - ((edgeDist - bandPeak) / Math.max(1, bandInner - bandPeak));
-            bandAlpha = Math.round(Math.pow(Math.max(0, norm), 1.5) * 215);
-          }
-
-          rimData[idx + 3] = rimAlpha;
-          bandData[idx + 3] = bandAlpha;
+          data[idx] = red;
+          data[idx + 1] = green;
+          data[idx + 2] = 128;
+          data[idx + 3] = 255;
         }
       }
 
-      rimCtx.putImageData(rimImg, 0, 0);
-      bandCtx.putImageData(bandImg, 0, 0);
-
-      taskbarEl.style.setProperty('--safari-rim-mask', `url(${rimCanvas.toDataURL('image/png')})`);
-      taskbarEl.style.setProperty('--safari-band-mask', `url(${bandCanvas.toDataURL('image/png')})`);
-      taskbarEl.classList.add('use-safari-lens');
+      ctx.putImageData(imgData, 0, 0);
+      feImgEl.setAttribute('href', canvas.toDataURL('image/png'));
+      taskbarEl.classList.add('use-svg-lens');
     }
 
     function moveLiquidPillToButton(btn, animate = true) {
