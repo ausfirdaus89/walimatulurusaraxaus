@@ -1519,12 +1519,11 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      /* Bayang lembut + definisi bibir kaca + biasan cahaya kaustik */
+      /* Bayang lembut + biasan cahaya kaustik kaca di bawah bar (sama seperti PC) */
       box-shadow:
-        0 15px 34px -6px rgba(52, 43, 30, 0.25),
-        0 5px 13px -2px rgba(130, 108, 74, 0.16),
-        0 0 0 0.65px rgba(145, 124, 88, 0.24),
-        0 1.5px 0 rgba(255, 255, 255, 0.58);
+        0 14px 32px -6px rgba(55, 46, 33, 0.24),
+        0 4px 12px rgba(140, 119, 83, 0.14),
+        0 1.5px 0 rgba(255, 255, 255, 0.55);
       opacity: 0;
       pointer-events: none;
       transition:
@@ -1537,84 +1536,95 @@
       transform: translate3d(-50%, 0, 0);
     }
 
-    /* Lapisan 1 (Zon Luar 0-3px): Bibir kristal tajam TANPA mask-image (elak bug WebKit matikan backdrop-filter) */
+    /* Lapisan 1: Bibir kaca melengkung */
     .tb-rim-lens {
       position: absolute;
       inset: 0;
       border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.05) 48%,
-        rgba(255, 248, 236, 0.18) 100%
-      );
-      -webkit-backdrop-filter: blur(1.2px) saturate(230%) contrast(1.22) brightness(1.12);
-      backdrop-filter: blur(1.2px) saturate(230%) contrast(1.22) brightness(1.12);
+      background: rgba(255, 255, 255, 0.06);
+      -webkit-backdrop-filter: blur(1.6px) saturate(135%) brightness(1.06);
+      backdrop-filter: blur(1.6px) saturate(135%) brightness(1.06);
       pointer-events: none;
       z-index: 0;
     }
-    /* Untuk browser Chromium/Android/PC: kekalkan kanta biasan optik SVG sebenar */
+    /* Untuk browser Chromium / Android / PC: kekalkan kanta biasan optik SVG sebenar */
     .bottom-taskbar.use-svg-lens .tb-rim-lens {
-      background: rgba(255, 255, 255, 0.06);
-      -webkit-backdrop-filter: none;
       backdrop-filter: url(#liquidGlassLens) blur(1.6px) brightness(1.06);
     }
-
-    /* Lapisan 1.5 (Zon Meniskus 3px-6.5px khas Safari/iOS): Lengkung ketebalan kaca 3D tanpa mask */
-    .bottom-taskbar:not(.use-svg-lens)::before {
-      content: '';
-      position: absolute;
-      inset: 3px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 1;
-      background: linear-gradient(
-        180deg,
-        rgba(150, 128, 92, 0.11) 0%,
-        rgba(255, 255, 255, 0.02) 50%,
-        rgba(135, 112, 76, 0.13) 100%
-      );
-      -webkit-backdrop-filter: blur(1.3px) saturate(210%) contrast(1.16) brightness(0.93);
-      backdrop-filter: blur(1.3px) saturate(210%) contrast(1.16) brightness(0.93);
-      box-shadow:
-        0 0 0 0.6px rgba(255, 255, 255, 0.72),
-        inset 0 1.5px 3px rgba(95, 78, 50, 0.15),
-        inset 0 -2px 3.5px rgba(95, 78, 50, 0.18);
+    /* Untuk Safari / iPhone: matikan backdrop-filter asas bila kanta optik DOM aktif supaya warna tak berganda */
+    .bottom-taskbar.use-dom-lens .tb-rim-lens {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
 
-    /* Lapisan 2 (Zon Tengah 6.5px+): Ruang cecair jernih berlikat (tak frosted susu & tak see-through kosong) */
+    /* Enjin Kanta Biasan Optik Sebenar untuk Safari / iPhone */
+    .tb-safari-mirror-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      -webkit-clip-path: inset(0 round 999px);
+      clip-path: inset(0 round 999px);
+      pointer-events: none;
+      z-index: 0;
+      contain: layout paint;
+      background: var(--bg-paper);
+    }
+    .tb-safari-mirror-blur {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-filter: blur(1.6px) saturate(1.35) brightness(1.06);
+      filter: blur(1.6px) saturate(1.35) brightness(1.06);
+      transform: translateZ(0);
+    }
+    .tb-lens-shell {
+      position: absolute;
+      pointer-events: none;
+      contain: layout paint;
+    }
+    .tb-lens-shell.is-clipped {
+      border-radius: 999px;
+      overflow: hidden;
+      -webkit-clip-path: inset(0 round 999px);
+      clip-path: inset(0 round 999px);
+    }
+    .tb-lens-stage {
+      position: absolute;
+      transform-origin: 50% 50%;
+      pointer-events: none;
+      background: var(--bg-paper);
+    }
+    .tb-mirror-app {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Lapisan 2: Ruang tengah kaca cecair (100% sama macam PC) */
     .tb-core-lens {
       position: absolute;
-      inset: 6.5px;
-      border-radius: 999px;
-      background: radial-gradient(
-        125% 135% at var(--glare-x) 0%,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0.03) 56%,
-        rgba(225, 208, 180, 0.11) 100%
-      );
-      -webkit-backdrop-filter: blur(1.5px) saturate(200%) contrast(1.08) brightness(1.07);
-      backdrop-filter: blur(1.5px) saturate(200%) contrast(1.08) brightness(1.07);
-      box-shadow:
-        0 0 0 0.6px rgba(255, 255, 255, 0.55),
-        inset 0 1px 1.5px rgba(255, 255, 255, 0.78);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .bottom-taskbar.use-svg-lens .tb-core-lens {
       inset: 4px;
+      border-radius: 999px;
       background: radial-gradient(
         130% 140% at var(--glare-x) 0%,
         rgba(255, 255, 255, 0.18) 0%,
         rgba(255, 255, 255, 0.02) 60%,
         rgba(166, 144, 106, 0.07) 100%
       );
-      box-shadow: none;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      pointer-events: none;
+      z-index: 1;
     }
 
-    /* Lapisan 3: Pantulan cahaya 3D cembung (Fresnel specular rim + kilauan prisma) */
+    /* Lapisan 3: Pantulan cahaya 3D cembung (Fresnel specular rim + kilauan dinamik — sama macam PC) */
     .tb-specular {
       position: absolute;
       inset: 0;
@@ -1635,48 +1645,8 @@
         inset 0 0 0 0.75px rgba(255, 255, 255, 0.55),
         inset 0 -6px 12px rgba(130, 108, 74, 0.14);
     }
-    .bottom-taskbar:not(.use-svg-lens) .tb-specular {
-      background: radial-gradient(
-        60% 68% at var(--glare-x) -12%,
-        rgba(255, 255, 255, 0.44) 0%,
-        rgba(255, 255, 255, 0.06) 44%,
-        transparent 72%
-      );
-      box-shadow:
-        inset 0 1.8px 1px rgba(255, 255, 255, 1),
-        inset 2px 0 1.8px rgba(224, 244, 255, 0.82),
-        inset 0 -1.8px 1.4px rgba(255, 255, 255, 0.92),
-        inset -2px 0 1.8px rgba(255, 238, 210, 0.8),
-        inset 0 0 0 0.85px rgba(255, 255, 255, 0.68),
-        inset 0 -7px 13px -2px rgba(122, 100, 66, 0.2);
-    }
-    /* Jalur pantulan tiub kaca basah di bahagian atas kapsul khas Safari/iOS */
-    .bottom-taskbar:not(.use-svg-lens)::after {
-      content: '';
-      position: absolute;
-      top: 3.5px;
-      left: 18px;
-      right: 18px;
-      height: 11px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 4;
-      background:
-        radial-gradient(
-          46% 100% at var(--glare-x) 0%,
-          rgba(255, 255, 255, 0.76) 0%,
-          rgba(255, 255, 255, 0.22) 52%,
-          transparent 100%
-        ),
-        linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.44) 0%,
-          rgba(255, 255, 255, 0.06) 60%,
-          transparent 100%
-        );
-    }
 
-    /* Lapisan 4: Gelembung titisan air aktif (Liquid Morphing Droplet) */
+    /* Lapisan 4: Gelembung titisan air aktif (Liquid Morphing Droplet — sama macam PC) */
     .tb-liquid-pill {
       --pill-x: 6px;
       --pill-w: 68px;
@@ -1689,7 +1659,7 @@
       width: var(--pill-w);
       border-radius: 999px;
       pointer-events: none;
-      z-index: 3;
+      z-index: 2;
       transform-origin: center center;
       transform: translate3d(var(--pill-x), 0, 0) scale(var(--pill-sx), var(--pill-sy));
       background: radial-gradient(
@@ -1712,22 +1682,9 @@
         box-shadow 0.25s ease;
       will-change: transform, width;
     }
-    /* Titisan air 3D cembung berkilau untuk iPhone Safari */
-    .bottom-taskbar:not(.use-svg-lens) .tb-liquid-pill {
-      background:
-        radial-gradient(88% 46% at 50% 9%, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0.05) 100%),
-        radial-gradient(92% 54% at 50% 96%, rgba(255, 252, 244, 0.62) 0%, rgba(226, 208, 178, 0.16) 55%, transparent 100%);
-      -webkit-backdrop-filter: blur(1.6px) saturate(215%) contrast(1.1) brightness(1.07);
-      backdrop-filter: blur(1.6px) saturate(215%) contrast(1.1) brightness(1.07);
-      box-shadow:
-        0 6px 16px -3px rgba(58, 46, 28, 0.25),
-        0 2px 5px rgba(110, 90, 58, 0.15),
-        0 0 0 0.7px rgba(145, 122, 86, 0.22),
-        inset 0 2px 1.2px rgba(255, 255, 255, 1),
-        inset 0 -2px 2px rgba(255, 255, 255, 0.94),
-        inset 1.5px 0 1.6px rgba(228, 245, 255, 0.78),
-        inset -1.5px 0 1.6px rgba(255, 240, 214, 0.78),
-        inset 0 -6px 10px -2px rgba(132, 108, 72, 0.18);
+    .bottom-taskbar.use-dom-lens .tb-liquid-pill {
+      -webkit-backdrop-filter: blur(2.5px) saturate(125%) brightness(1.08);
+      backdrop-filter: blur(2.5px) saturate(125%) brightness(1.08);
     }
     .tb-liquid-pill.is-dragging {
       transition:
@@ -1746,19 +1703,6 @@
         inset 0 2px 2px rgba(255, 255, 255, 1),
         inset 0 -2px 3px rgba(255, 255, 255, 0.92),
         inset 0 0 0 1px rgba(255, 255, 255, 0.88);
-    }
-    .bottom-taskbar:not(.use-svg-lens) .tb-liquid-pill.is-pressed {
-      background:
-        radial-gradient(92% 52% at 50% 9%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.08) 100%),
-        radial-gradient(95% 58% at 50% 96%, rgba(255, 252, 244, 0.72) 0%, rgba(226, 208, 178, 0.22) 58%, transparent 100%);
-      box-shadow:
-        0 8px 20px -2px rgba(58, 46, 28, 0.3),
-        0 0 0 0.75px rgba(145, 122, 86, 0.28),
-        inset 0 2.2px 1.4px rgba(255, 255, 255, 1),
-        inset 0 -2.2px 2.4px rgba(255, 255, 255, 0.96),
-        inset 1.8px 0 1.8px rgba(228, 245, 255, 0.86),
-        inset -1.8px 0 1.8px rgba(255, 240, 214, 0.86),
-        inset 0 -6px 11px -2px rgba(132, 108, 72, 0.22);
     }
 
     /* Butang Ikon & Label di atas kaca jernih */
@@ -3947,6 +3891,274 @@
         btn.disabled = false;
       }
     });
+
+    // ================= ENJIN BIASAN OPTIK KANTA LIQUID GLASS KHAS SAFARI / IPHONE =================
+    (function initSafariOpticalGlass() {
+      if (canUseSvgBackdropLens || !taskbarEl) return;
+      const mainAppEl = document.getElementById('mainApp');
+      if (!mainAppEl) return;
+
+      // 5 lapisan lengkung meniskus optik yang meniru lengkung feDisplacementMap PC
+      const SAFARI_LENS_SHELLS = [
+        { inset: -2.5, sx: 1.020, sy: 1.82, clipped: false },
+        { inset:  2.2, sx: 1.014, sy: 1.52, clipped: true  },
+        { inset:  5.0, sx: 1.008, sy: 1.29, clipped: true  },
+        { inset:  8.5, sx: 1.003, sy: 1.13, clipped: true  },
+        { inset: 13.0, sx: 1.000, sy: 1.00, clipped: true  }
+      ];
+
+      const clipWrap = document.createElement('div');
+      clipWrap.className = 'tb-safari-mirror-clip';
+      clipWrap.setAttribute('aria-hidden', 'true');
+      clipWrap.setAttribute('inert', '');
+
+      const blurWrap = document.createElement('div');
+      blurWrap.className = 'tb-safari-mirror-blur';
+
+      const stages = [];
+      const apps = [];
+      const tracks = [];
+      const counters = [];
+      const cdMaps = [];
+      const wishLists = [];
+      const nameInputs = [];
+      const msgInputs = [];
+
+      function buildSanitizedMirror() {
+        const clone = mainAppEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.classList.add('tb-mirror-app');
+        clone.setAttribute('aria-hidden', 'true');
+
+        const cdObj = {};
+        clone.querySelectorAll('[id]').forEach(el => {
+          const oldId = el.id;
+          el.removeAttribute('id');
+          if (oldId === 'cfTrack') tracks.push(el);
+          else if (oldId === 'counter') counters.push(el);
+          else if (oldId === 'd' || oldId === 'h' || oldId === 'm' || oldId === 's') cdObj[oldId] = el;
+          else if (oldId === 'wishList') wishLists.push(el);
+          else if (oldId === 'name') nameInputs.push(el);
+          else if (oldId === 'message') msgInputs.push(el);
+        });
+        cdMaps.push(cdObj);
+
+        clone.querySelectorAll('img').forEach(img => {
+          img.loading = 'eager';
+          img.decoding = 'sync';
+        });
+
+        clone.querySelectorAll('button, a, input, textarea, select, form').forEach(el => {
+          el.removeAttribute('onclick');
+          el.removeAttribute('required');
+          el.removeAttribute('name');
+          el.setAttribute('tabindex', '-1');
+        });
+
+        return clone;
+      }
+
+      SAFARI_LENS_SHELLS.forEach(cfg => {
+        const shell = document.createElement('div');
+        shell.className = cfg.clipped ? 'tb-lens-shell is-clipped' : 'tb-lens-shell';
+        shell.style.inset = `${cfg.inset}px`;
+
+        const stage = document.createElement('div');
+        stage.className = 'tb-lens-stage';
+        stage.style.left = `${-cfg.inset}px`;
+        stage.style.top = `${-cfg.inset}px`;
+        stage.style.transform = `scale(${cfg.sx}, ${cfg.sy})`;
+
+        const mirrorApp = buildSanitizedMirror();
+        stage.appendChild(mirrorApp);
+        shell.appendChild(stage);
+        blurWrap.appendChild(shell);
+
+        stages.push(stage);
+        apps.push(mirrorApp);
+      });
+
+      clipWrap.appendChild(blurWrap);
+      taskbarEl.insertBefore(clipWrap, taskbarEl.firstChild);
+      taskbarEl.classList.add('use-dom-lens');
+
+      let lastBW = 0, lastBH = 0, lastAW = 0;
+      let lastMX = null, lastMY = null;
+      let trackerRaf = null;
+      let trackerUntil = 0;
+
+      function syncSafariMirror(force = false) {
+        const barRect = taskbarEl.getBoundingClientRect();
+        const appRect = mainAppEl.getBoundingClientRect();
+        const bw = barRect.width;
+        const bh = barRect.height;
+        const aw = appRect.width;
+        if (bw < 40 || bh < 20 || aw < 100) return;
+
+        if (force || Math.abs(bw - lastBW) > 0.2 || Math.abs(bh - lastBH) > 0.2) {
+          lastBW = bw;
+          lastBH = bh;
+          for (let i = 0; i < stages.length; i++) {
+            stages[i].style.width = `${bw}px`;
+            stages[i].style.height = `${bh}px`;
+          }
+        }
+
+        if (force || Math.abs(aw - lastAW) > 0.2) {
+          lastAW = aw;
+          for (let i = 0; i < apps.length; i++) {
+            apps[i].style.width = `${aw}px`;
+          }
+        }
+
+        const mx = appRect.left - barRect.left;
+        const my = appRect.top - barRect.top;
+
+        if (force || lastMX === null || Math.abs(mx - lastMX) > 0.05 || Math.abs(my - lastMY) > 0.05) {
+          lastMX = mx;
+          lastMY = my;
+          const tStr = `translate(${mx.toFixed(2)}px, ${my.toFixed(2)}px)`;
+          for (let i = 0; i < apps.length; i++) {
+            apps[i].style.transform = tStr;
+          }
+        }
+      }
+
+      function trackerStep() {
+        trackerRaf = null;
+        syncSafariMirror(false);
+        if (Date.now() < trackerUntil || autoScrollActive) {
+          trackerRaf = requestAnimationFrame(trackerStep);
+        }
+      }
+
+      function kickTracker(ms = 550) {
+        const until = Date.now() + ms;
+        if (until > trackerUntil) trackerUntil = until;
+        if (!trackerRaf) {
+          trackerRaf = requestAnimationFrame(trackerStep);
+        }
+      }
+
+      function syncGallery() {
+        const realTrack = document.getElementById('cfTrack');
+        const realCounter = document.getElementById('counter');
+        if (realTrack) {
+          const rCards = realTrack.children;
+          for (let m = 0; m < tracks.length; m++) {
+            const mCards = tracks[m].children;
+            const len = Math.min(rCards.length, mCards.length);
+            for (let i = 0; i < len; i++) {
+              mCards[i].className = rCards[i].className;
+              mCards[i].style.cssText = rCards[i].style.cssText;
+            }
+          }
+        }
+        if (realCounter) {
+          const txt = realCounter.textContent;
+          for (let m = 0; m < counters.length; m++) counters[m].textContent = txt;
+        }
+      }
+
+      function syncWishes() {
+        const realWL = document.getElementById('wishList');
+        if (!realWL) return;
+        const html = realWL.innerHTML;
+        for (let m = 0; m < wishLists.length; m++) {
+          wishLists[m].innerHTML = html;
+          wishLists[m].scrollTop = realWL.scrollTop;
+        }
+      }
+
+      function syncCountdown() {
+        ['d', 'h', 'm', 's'].forEach(k => {
+          const el = document.getElementById(k);
+          if (!el) return;
+          const val = el.textContent;
+          for (let m = 0; m < cdMaps.length; m++) {
+            if (cdMaps[m][k]) cdMaps[m][k].textContent = val;
+          }
+        });
+      }
+
+      // Hook pada fungsi dinamik sedia ada supaya cermin kanta sentiasa selari
+      const _origUpdateCoverflow = updateCoverflow;
+      updateCoverflow = function() {
+        _origUpdateCoverflow();
+        syncGallery();
+      };
+
+      const _origRenderWishes = renderWishes;
+      renderWishes = function(list) {
+        _origRenderWishes(list);
+        syncWishes();
+      };
+
+      const _origStartAutoScroll = startAutoScroll;
+      startAutoScroll = function() {
+        _origStartAutoScroll();
+        kickTracker(600);
+      };
+
+      const _origOpenInvitation = openInvitation;
+      openInvitation = function(e) {
+        _origOpenInvitation(e);
+        kickTracker(2600);
+        setTimeout(() => syncSafariMirror(true), 160);
+        setTimeout(() => syncSafariMirror(true), 1600);
+      };
+
+      const realName = document.getElementById('name');
+      const realMsg = document.getElementById('message');
+      const realWL = document.getElementById('wishList');
+      if (realName) {
+        realName.addEventListener('input', () => {
+          for (let m = 0; m < nameInputs.length; m++) nameInputs[m].value = realName.value;
+        }, { passive: true });
+      }
+      if (realMsg) {
+        realMsg.addEventListener('input', () => {
+          for (let m = 0; m < msgInputs.length; m++) {
+            msgInputs[m].value = realMsg.value;
+            msgInputs[m].scrollTop = realMsg.scrollTop;
+          }
+        }, { passive: true });
+      }
+      if (realWL) {
+        realWL.addEventListener('scroll', () => {
+          for (let m = 0; m < wishLists.length; m++) wishLists[m].scrollTop = realWL.scrollTop;
+        }, { passive: true });
+      }
+
+      window.addEventListener('scroll', () => {
+        syncSafariMirror(false);
+        kickTracker(520);
+      }, { passive: true });
+
+      document.addEventListener('touchmove', () => kickTracker(600), { passive: true });
+      window.addEventListener('resize', () => {
+        syncSafariMirror(true);
+        kickTracker(400);
+      }, { passive: true });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          syncSafariMirror(true);
+          kickTracker(400);
+        }, { passive: true });
+        window.visualViewport.addEventListener('scroll', () => {
+          syncSafariMirror(false);
+          kickTracker(400);
+        }, { passive: true });
+      }
+
+      window.addEventListener('load', () => syncSafariMirror(true));
+      setInterval(syncCountdown, 1000);
+
+      syncGallery();
+      syncWishes();
+      syncSafariMirror(true);
+    })();
   </script>
 </body>
 </html>
